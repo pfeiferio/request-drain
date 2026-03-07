@@ -142,6 +142,45 @@ describe('ShutdownHandle', () => {
     })
   })
 
+  describe('startTask', () => {
+    it('returns a task with a done() method', () => {
+      const {handle} = createHandle()
+      const task = handle.startTask()
+      assert.equal(typeof task.done, 'function')
+    })
+
+    it('makes isIdle false after startTask()', () => {
+      const {handle} = createHandle()
+      handle.startTask()
+      assert.equal(handle.isIdle, false)
+    })
+
+    it('makes isIdle true after task.done()', () => {
+      const {handle} = createHandle()
+      const task = handle.startTask()
+      task.done()
+      assert.equal(handle.isIdle, true)
+    })
+
+    it('tracks multiple tasks independently', () => {
+      const {handle} = createHandle()
+      const task1 = handle.startTask()
+      const task2 = handle.startTask()
+      task1.done()
+      assert.equal(handle.isIdle, false)
+      task2.done()
+      assert.equal(handle.isIdle, true)
+    })
+
+    it('resolves waitUntilIdle when task is done', async () => {
+      const {handle} = createHandle()
+      const task = handle.startTask()
+      const p = handle.waitUntilIdle(5000)
+      task.done()
+      await p
+    })
+  })
+
   describe('onAbort / SHUTDOWN_KEY', () => {
     it('calls no abortFns when none registered', async () => {
       const {handle} = createHandle()

@@ -1,4 +1,4 @@
-import type {OnAbortFn, RequestConfigs} from "./types.js";
+import type {OnAbortFn, RequestConfigs, Task} from "./types.js";
 import type {RequestTracker} from "./RequestTracker.js";
 import {createRequestConfig} from "./utils.js";
 import type {IncomingMessage} from "node:http";
@@ -91,6 +91,17 @@ export class ShutdownHandle {
    */
   onAbort(fn: OnAbortFn) {
     this.#abortFns.push(fn)
+  }
+
+  startTask(): Task {
+    const id = Symbol()
+    this.#requestTracker.track(id)
+    const task = {
+      done: () => {
+        this.#requestTracker.release(id)
+      }
+    }
+    return task
   }
 
   /**

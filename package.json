@@ -1,6 +1,6 @@
 {
   "name": "request-drain",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Gracefully drain HTTP requests before shutting down a Node.js service.",
   "license": "MIT",
   "author": "Pascal Pfeifer <pascal@pfeifer.zone>",

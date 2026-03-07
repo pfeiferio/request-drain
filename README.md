@@ -28,6 +28,7 @@ When deploying a new version of a service, existing HTTP requests should be allo
 * ✅ No runtime dependencies
 * ✅ Multiple middleware layers can track the same request safely
 * ✅ Predictable shutdown behavior with optional timeout
+* ✅ Track arbitrary async tasks alongside HTTP requests
 
 ---
 
@@ -90,6 +91,32 @@ In this example the middleware:
 * waits up to 5 seconds for active requests to finish
 
 `registry.shutdown()` calls `onAbort` on all registered handles and waits for them to complete.
+
+---
+
+## Tracking Async Tasks
+
+In addition to HTTP requests, `startTask()` lets you track arbitrary async work — such as background jobs, queue processing, or cleanup routines — within the same shutdown coordination.
+
+```ts
+const handle = registry.register()
+
+handle.onAbort(async () => {
+  await handle.waitUntilIdle(5_000)
+})
+
+// Start a task before doing async work
+const task = handle.startTask()
+
+doSomethingAsync().finally(() => {
+  // Signal that the task is complete
+  task.done()
+})
+```
+
+`startTask()` returns a `Task` object with a single `done()` method. Call `done()` when the work is finished so the handle can reach idle state and shutdown can proceed.
+
+This is useful when your middleware or service component kicks off work that is not tied to an HTTP request lifecycle.
 
 ---
 

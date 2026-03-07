@@ -12,3 +12,7 @@ export type RequestConfig = {
  * May perform asynchronous cleanup.
  */
 export type OnAbortFn = () => void | Promise<void>
+
+export interface Task {
+  done(): void
+}
