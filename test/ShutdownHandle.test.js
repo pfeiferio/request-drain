@@ -54,6 +54,27 @@ describe('ShutdownHandle', () => {
     })
   })
 
+  describe('pendingCount', () => {
+    it('is 0 when no requests are tracked', () => {
+      const {handle} = createHandle()
+      assert.equal(handle.pendingCount, 0)
+    })
+
+    it('increases when a request is tracked', () => {
+      const {handle} = createHandle()
+      handle.request(createReq())
+      assert.equal(handle.pendingCount, 1)
+    })
+
+    it('decreases when a request closes', () => {
+      const {handle} = createHandle()
+      const req = createReq()
+      handle.request(req)
+      req.emit('close')
+      assert.equal(handle.pendingCount, 0)
+    })
+  })
+
   describe('isShutdown', () => {
     it('is false initially', () => {
       const {handle} = createHandle()
@@ -70,7 +91,8 @@ describe('ShutdownHandle', () => {
   describe('waitUntilIdle', () => {
     it('resolves immediately when already idle', async () => {
       const {handle} = createHandle()
-      await handle.waitUntilIdle(5000)
+      const result = await handle.waitUntilIdle(5000)
+      assert.equal(result, true)
     })
 
     it('resolves when request closes before ttl (idle fires first)', async () => {
@@ -79,7 +101,7 @@ describe('ShutdownHandle', () => {
       handle.request(req)
       const p = handle.waitUntilIdle(5000)
       req.emit('close')
-      await p
+      assert.equal(await p, true)
     })
 
     it('resolves after ttl when request never closes (timeout fires first)', async () => {
@@ -97,8 +119,9 @@ describe('ShutdownHandle', () => {
 
       try {
         const start = Date.now()
-        await handle.waitUntilIdle(50)
+        const result = await handle.waitUntilIdle(50)
         assert.ok(Date.now() - start >= 40)
+        assert.equal(result, false)
       } finally {
         globalThis.setTimeout = original
       }

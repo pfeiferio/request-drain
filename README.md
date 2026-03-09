@@ -55,7 +55,10 @@ const createMiddleware = (registry: ShutdownRegistry) => {
   const handle = registry.register()
 
   handle.onAbort(async () => {
-    await handle.waitUntilIdle(5_000)
+    const drained = await handle.waitUntilIdle(5_000)
+    if (!drained) {
+      console.warn(`shutdown timed out with ${handle.pendingCount} requests still pending`)
+    }
   })
 
   return (req, res, next) => {
@@ -102,7 +105,10 @@ In addition to HTTP requests, `startTask()` lets you track arbitrary async work 
 const handle = registry.register()
 
 handle.onAbort(async () => {
-  await handle.waitUntilIdle(5_000)
+  const drained = await handle.waitUntilIdle(5_000)
+  if (!drained) {
+    console.warn(`shutdown timed out with ${handle.pendingCount} tasks still pending`)
+  }
 })
 
 // Start a task before doing async work

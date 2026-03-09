@@ -43,23 +43,31 @@ export class ShutdownHandle {
   }
 
   /**
+   * Returns the number of requests that have been opened but not yet closed.
+   */
+  get pendingCount() {
+    return this.#requestTracker.pendingCount
+  }
+
+  /**
    * Waits until all tracked requests have completed or the timeout expires.
    *
    * @param ttl Maximum time to wait in milliseconds.
+   * @returns `true` if all requests completed before the timeout, `false` if the timeout expired.
    */
-  async waitUntilIdle(ttl: number): Promise<void> {
+  async waitUntilIdle(ttl: number): Promise<boolean> {
     return new Promise((resolve) => {
       if (this.isIdle) {
-        return resolve()
+        return resolve(true)
       }
 
       const onIdle = () => {
         clearTimeout(timeout)
-        resolve()
+        resolve(true)
       }
 
       const timeout = setTimeout(() => {
-        resolve()
+        resolve(false)
         this.#requestTracker.offIdle(onIdle)
       }, ttl).unref()
 

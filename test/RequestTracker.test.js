@@ -88,4 +88,32 @@ describe('RequestTracker', () => {
     tracker.track(id)
     assert.equal(tracker.release(id), tracker)
   })
+
+  describe('pendingCount', () => {
+    it('is 0 initially', () => {
+      const tracker = new RequestTracker()
+      assert.equal(tracker.pendingCount, 0)
+    })
+
+    it('increases when a request is tracked', () => {
+      const tracker = new RequestTracker()
+      tracker.track(Symbol())
+      assert.equal(tracker.pendingCount, 1)
+    })
+
+    it('decreases when a request is released', () => {
+      const tracker = new RequestTracker()
+      const id = Symbol()
+      tracker.track(id)
+      tracker.release(id)
+      assert.equal(tracker.pendingCount, 0)
+    })
+
+    it('reflects multiple tracked requests', () => {
+      const tracker = new RequestTracker()
+      tracker.track(Symbol())
+      tracker.track(Symbol())
+      assert.equal(tracker.pendingCount, 2)
+    })
+  })
 })

@@ -60,4 +60,11 @@ export class RequestTracker {
   get isEmpty() {
     return this.#store.size === 0
   }
+
+  /**
+   * Returns the number of requests that have been opened but not yet closed.
+   */
+  get pendingCount() {
+    return this.#store.size
+  }
 }
